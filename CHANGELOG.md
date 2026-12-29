@@ -5,6 +5,7 @@ Lo que cambia para quien usa Graba, en palabras simples. Las versiones anteriore
 *What changes for people using Graba, in plain words. Earlier versions are listed in Releases.*
 
 ## Sin publicar
+- Si el audio WAV está dañado, el recorte avisa sin modificar los textos ni los tiempos de la grabación. · *If the WAV audio is damaged, trimming reports the error without modifying recording text or timing metadata.*
 - [Ejemplo para exportar los subtítulos a WebVTT](ejemplos/README.md). · *Example for exporting captions to WebVTT.*
 
 ## 0.3.0 · 2026-11-09

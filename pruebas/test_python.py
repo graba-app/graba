@@ -678,6 +678,24 @@ class Recortar(unittest.TestCase):
         with wave.open(os.path.join(c, "audio.wav"), "rb") as w:
             self.assertEqual(w.getnframes(), 16000 * 5)
 
+    def test_wav_corrupto_no_modifica_textos(self):
+        from pathlib import Path
+
+        for audio in (b"", b"no es WAV", b"RIFF\x24\x00\x00\x00WAVE"):
+            with self.subTest(audio=audio), tempfile.TemporaryDirectory(dir=DATOS) as temporal:
+                c = Path(temporal)
+                (c / "meta.json").write_text('{"duracion_seg": 2}', encoding="utf-8")
+                (c / "transcripcion.json").write_text(
+                    '{"transcription":[{"offsets":{"from":0,"to":2000},"text":"Hola"}]}', encoding="utf-8")
+                (c / "subtitulos.srt").write_text("1\n00:00:00,000 --> 00:00:02,000\nHola\n", encoding="utf-8")
+                (c / "grabacion.md").write_text("---\nduracion_seg: 2\n---\n# Prueba\n", encoding="utf-8")
+                (c / "audio.wav").write_bytes(audio)
+                antes = {p.name: p.read_bytes() for p in c.iterdir()}
+                r = self.correr("textos", temporal, "1", "2")
+                self.assertFalse(r["ok"])
+                self.assertIn("audio.wav", r["error"])
+                self.assertEqual({p.name: p.read_bytes() for p in c.iterdir()}, antes)
+
     def test_recorte_invalido(self):
         c = self.procesada()
         self.assertFalse(self.correr("textos", c, "50", "20")["ok"])

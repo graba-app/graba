@@ -145,19 +145,31 @@ def grabacion_md(carpeta, inicio, fin):
     escribir(ruta, texto)
 
 
-def audio_wav(carpeta, inicio, fin):
-    """Si todavía no se transcribió, el audio para whisper también se corta (así los tiempos calzan con el video nuevo)."""
+def _leer_recorte_wav(carpeta, inicio, fin):
+    """Lee el audio antes de modificar los textos de la grabación."""
     ruta = os.path.join(carpeta, "audio.wav")
     if not os.path.exists(ruta):
-        return
+        return None
     with wave.open(ruta, "rb") as w:
         params, tasa = w.getparams(), w.getframerate()
         w.setpos(min(w.getnframes(), int(inicio * tasa)))
         cuadros = w.readframes(max(0, int((fin - inicio) * tasa)))
+    return ruta, params, cuadros
+
+
+def _escribir_recorte_wav(recorte):
+    if recorte is None:
+        return
+    ruta, params, cuadros = recorte
     with wave.open(ruta + ".tmp", "wb") as w:
         w.setparams(params)
         w.writeframes(cuadros)
     os.replace(ruta + ".tmp", ruta)
+
+
+def audio_wav(carpeta, inicio, fin):
+    """Si todavía no se transcribió, el audio para whisper también se corta (así los tiempos calzan con el video nuevo)."""
+    _escribir_recorte_wav(_leer_recorte_wav(carpeta, inicio, fin))
 
 
 def textos(carpeta, inicio, fin):
@@ -167,11 +179,15 @@ def textos(carpeta, inicio, fin):
     total = float(meta.get("duracion_seg") or fin)
     if total > 0:
         fin = min(fin, total)
+    try:
+        recorte_audio = _leer_recorte_wav(carpeta, inicio, fin)
+    except (OSError, EOFError, wave.Error):
+        return {"ok": False, "error": "No pude recortar: audio.wav no es válido."}
     inicio_ms, fin_ms = int(inicio * 1000), int(fin * 1000)
     transcripcion(carpeta, inicio_ms, fin_ms)
     subtitulos(carpeta, inicio_ms, fin_ms)
     grabacion_md(carpeta, inicio, fin)
-    audio_wav(carpeta, inicio, fin)
+    _escribir_recorte_wav(recorte_audio)
     recortes = meta.get("recortes", []) + [{"inicio": round(inicio, 2), "fin": round(fin, 2)}]
     meta.update(duracion_seg=int(round(fin - inicio)), recortes=recortes)
     guardar_json(os.path.join(carpeta, "meta.json"), meta)
