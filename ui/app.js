@@ -618,8 +618,8 @@
     },
     recortado(r) {
       if (r.ok) { E.recorte = null; toast(r.deshacer ? "Listo: volviste al video original" : "Listo: recorté la grabación"); }
-      else if (E.recorte) Object.assign(E.recorte, { enviando: false, error: r.error || tr("No pude recortar.") });
-      else toast(r.error || "No pude recortar.");
+      else if (E.recorte) Object.assign(E.recorte, { enviando: false, error: tr(r.error || "No pude recortar.") });
+      else toast(tr(r.error || "No pude recortar."));
       render();
     },
     corregido(r) {

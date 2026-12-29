@@ -297,6 +297,7 @@
     "Listo: recorté la grabación": "Done: I trimmed the recording",
     "Volviendo al original…": "Going back to the original…",
     "No pude recortar.": "I couldn't trim it.",
+  "No pude recortar: audio.wav no es válido.": "I couldn't trim it: audio.wav is invalid.",
     "Pausar (⌃⌥⌘P)": "Pause (⌃⌥⌘P)",
     "Reanudar (⌃⌥⌘P)": "Resume (⌃⌥⌘P)",
     "Pausar (Ctrl+Alt+Shift+P)": "Pause (Ctrl+Alt+Shift+P)",
